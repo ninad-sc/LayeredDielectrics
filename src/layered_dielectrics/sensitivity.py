@@ -2,9 +2,39 @@
 
 from . import config, helpers, phantoms
 
+DEFAULT_METRIC = 'mean_rpd'
+UNCERTAINTY_METRICS = (DEFAULT_METRIC, 'legacy')
 
-def run(pha=None):
-    """Run the analysis for a phantom instance and return its numerical results."""
+
+def _uncertainty_contribution(nominal_apd, perturbed_apd, metric):
+    """Reduce one polarization's normalized APD changes to a contribution."""
+    import numpy as np
+
+    if metric == 'legacy':
+        return np.nanmax(np.abs(perturbed_apd - nominal_apd))
+    if metric != 'mean_rpd':
+        raise ValueError(f'Unknown uncertainty metric: {metric}')
+    with np.errstate(divide='ignore', invalid='ignore'):
+        error = -10*np.log10((1-perturbed_apd)/(1-nominal_apd))
+    finite = np.isfinite(error)
+    if not finite.any():
+        raise ValueError('No finite nominal-reference RPD errors to average')
+    return np.mean(np.abs(error[finite]))
+
+
+def run(pha=None, *, metric=DEFAULT_METRIC):
+    """Run sensitivity analysis and return the grouped contributor table.
+
+    ``mean_rpd`` (default) averages the absolute RPD error in dB using nominal
+    APD/IPD as the reference: -10*log10((1-a_perturbed)/(1-a_nominal)).
+    Undefined errors are excluded and exact grazing incidence is omitted.
+    ``legacy`` retains the maximum absolute linear APD/IPD difference and
+    its original grid and output labels. Skin emulation remains the nominal
+    mean absolute RPD error against skin in both modes. Each polarization
+    takes the larger positive/negative contribution before RSS grouping.
+    """
+    if metric not in UNCERTAINTY_METRICS:
+        raise ValueError(f'Unknown uncertainty metric {metric!r}; choose from {UNCERTAINTY_METRICS}')
     from .plotting import plotting_context
     with plotting_context():
         import numpy as np
@@ -193,22 +223,10 @@ def run(pha=None):
 
         def get_unc(skin, freq, phantom_params_):
             _, _, apd_te_, apd_tm_ = calc_overall_error(skin, freq, phantom_params_)
-            diff_te = apd_te_-apd_te
-            diff_tm = apd_tm_-apd_tm
-
-            e_max = 6.
-            step = 0.5
-            num_levels = int((2*e_max)/step) + 1
-            '''
-            plot_2(kxn, freq*1e-9, diff_te, kxn, freq*1e-9, diff_tm,
-                   cbar_label='$e_{RPD}$ |dB', cmap=cm.bwr,
-                   vmin=-e_max, vmax=e_max,
-                   num_levels=num_levels,
-                   ncticks=7,
-                   filename='e_RPD'
-                   )
-            '''
-            return np.array([np.nanmax(np.abs(diff_te)), np.nanmax(np.abs(diff_tm))])
+            return np.array([
+                _uncertainty_contribution(apd_te, apd_te_, metric),
+                _uncertainty_contribution(apd_tm, apd_tm_, metric),
+            ])
 
 
         def get_pn_unc(skin, freq, phantom_params_, dev):
@@ -224,6 +242,8 @@ def run(pha=None):
         omega = 2 * np.pi * pha.freq
 
         kxn = np.arange(0, 2.01, 0.01)
+        if metric == 'mean_rpd':
+            kxn = kxn[kxn != 1.]
         k0_air = helpers.get_k0(omega, 1., 0.)
         kx = np.zeros((len(k0_air), len(kxn)), dtype=np.complex128)
         for ik, k in enumerate(k0_air):
@@ -427,8 +447,9 @@ def run(pha=None):
         return df
 
 
-def main():
-    run()
+def main(argv=None):
+    from .run_sensitivity import main as run_main
+    run_main(argv)
 
 
 if __name__ == "__main__":

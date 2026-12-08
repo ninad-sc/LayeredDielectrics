@@ -4,6 +4,7 @@ import argparse
 import warnings
 
 from . import config
+from .sensitivity import DEFAULT_METRIC, UNCERTAINTY_METRICS
 
 with warnings.catch_warnings():
     warnings.simplefilter("ignore", RuntimeWarning)
@@ -22,7 +23,7 @@ PHANTOM_CLASSES = {
 DEFAULT_PHANTOMS = ("PHA10_18G",)
 
 
-def parse_args():
+def parse_args(argv=None):
     parser = argparse.ArgumentParser(
         description="Run sensitivity.py with one or more phantom instances."
     )
@@ -41,7 +42,13 @@ def parse_args():
         action="store_true",
         help="List supported phantom class names and exit.",
     )
-    return parser.parse_args()
+    parser.add_argument(
+        '--metric', choices=UNCERTAINTY_METRICS, default=DEFAULT_METRIC,
+        help=('Uncertainty contribution metric: mean_rpd averages absolute '
+              'nominal-reference RPD error in dB (default); legacy uses the '
+              'maximum absolute linear APD/IPD difference.'),
+    )
+    return parser.parse_args(argv)
 
 
 def resolve_phantom_names(args):
@@ -73,16 +80,16 @@ def resolve_phantom_names(args):
     return args.phantoms
 
 
-def run_sensitivity(pha):
-    print(f"Running sensitivity.py for {pha.name}...")
+def run_sensitivity(pha, metric=DEFAULT_METRIC):
+    print(f"Running sensitivity.py for {pha.name} (metric={metric})...")
     from .sensitivity import run
-    run(pha)
+    run(pha, metric=metric)
     output_path = config.OUTPUT_TABLES_DIR / f"{pha.name}.xlsx"
     print(f"Finished {pha.name}: {output_path}")
 
 
-def main():
-    args = parse_args()
+def main(argv=None):
+    args = parse_args(argv)
     if args.list:
         print("\n".join(PHANTOM_CLASSES))
     else:
@@ -92,7 +99,7 @@ def main():
             raise SystemExit(f"error: {exc}")
 
         for phantom_name in phantom_names:
-            run_sensitivity(PHANTOM_CLASSES[phantom_name]())
+            run_sensitivity(PHANTOM_CLASSES[phantom_name](), metric=args.metric)
 
 
 if __name__ == "__main__":

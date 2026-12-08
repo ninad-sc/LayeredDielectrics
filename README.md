@@ -139,10 +139,27 @@ The runner discovers active `PHA*` classes from `phantoms.py`; without arguments
 ```sh
 layered-dielectrics-sensitivity --list
 layered-dielectrics-sensitivity PHA10_18G
+layered-dielectrics-sensitivity PHA10_18G --metric legacy
 layered-dielectrics-sensitivity --all
 ```
 
 Without arguments, the runner selects `PHA10_18G`. Supported classes are `PHA10_18G`, `PHA18_24G`, `PHA24_30G`, `PHA24_30G_V2`, and `PHA30_45G`. Results include uncertainty workbooks under `output/tables/`.
+
+The default `--metric mean_rpd` calculates each perturbation's contribution as
+`mean(abs(-10*log10((1-a_perturbed)/(1-a_nominal))))`, where `a = APD/IPD`.
+Nominal phantom APD is the reference in the formula. The mean is over finite
+errors on the frequency/kxn grid, excluding exact grazing (`kxn=1`); a
+perturbation with no finite errors raises an error. For TE and TM separately,
+the larger positive/negative perturbation result is selected before applying
+the existing RSS contributor grouping. The `skin_emulation` row remains the
+nominal mean absolute RPD error against skin. The 13 contributor rows and
+`TE`, `TM`, and `Unc. |dB` (rounded TE/TM maximum) columns are unchanged.
+
+Select `--metric legacy` to reproduce the previous maximum absolute linear
+APD/IPD differences, original grid, and output labels. These legacy parameter
+contributions are linear quantities despite the retained `Unc. |dB` header.
+Both modes write `<phantom-name>.xlsx` under the configured tables directory;
+use separate output directories to retain results from both metrics.
 
 ## Material-property and layer exports
 
@@ -190,6 +207,7 @@ from layered_dielectrics.sensitivity import run as sensitivity
 config.set_output_directory("results")
 fields = summary(phantoms.PHA24_30G_V2())  # arrays plus saved plots
 table = sensitivity(phantoms.PHA10_18G())  # DataFrame plus saved workbook
+legacy_table = sensitivity(phantoms.PHA10_18G(), metric="legacy")
 ```
 
 The legacy sensitivity grid includes exact grazing incidence; intermediate

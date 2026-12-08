@@ -1,0 +1,80 @@
+[
+  {
+    "Contributor": "skin_emulation",
+    "TE": 0.298388083774693,
+    "TM": 0.176747180910002,
+    "Unc. |dB": 0.298
+  },
+  {
+    "Contributor": "ssl_epsr",
+    "TE": 0.07039388394397335,
+    "TM": 0.06596293560984796,
+    "Unc. |dB": 0.07
+  },
+  {
+    "Contributor": "ssl_sigma",
+    "TE": 0.04175610498224079,
+    "TM": 0.022264388984372115,
+    "Unc. |dB": 0.042
+  },
+  {
+    "Contributor": "composite_shell_epsr",
+    "TE": 0.15114582313110297,
+    "TM": 0.13578452208523298,
+    "Unc. |dB": 0.151
+  },
+  {
+    "Contributor": "composite_shell_sigma",
+    "TE": 0.0004376328563866584,
+    "TM": 0.00048815134740360847,
+    "Unc. |dB": 0.0
+  },
+  {
+    "Contributor": "ssl_epsr_measurement",
+    "TE": 0.022065495232492884,
+    "TM": 0.020613846815222554,
+    "Unc. |dB": 0.022
+  },
+  {
+    "Contributor": "ssl_sigma_measurement",
+    "TE": 0.02295763291660371,
+    "TM": 0.011459317769976883,
+    "Unc. |dB": 0.023
+  },
+  {
+    "Contributor": "solid_epsr_measurement",
+    "TE": 0.02962701998767627,
+    "TM": 0.02519128461022562,
+    "Unc. |dB": 0.03
+  },
+  {
+    "Contributor": "solid_sigma_measurement",
+    "TE": 8.747822762648788e-05,
+    "TM": 9.761321621458927e-05,
+    "Unc. |dB": 0.0
+  },
+  {
+    "Contributor": "ssl_epsr_temperature",
+    "TE": 0.013703826284554993,
+    "TM": 0.012831343138046953,
+    "Unc. |dB": 0.014
+  },
+  {
+    "Contributor": "ssl_sigma_temperature",
+    "TE": 0.025475126391425774,
+    "TM": 0.01346859650885315,
+    "Unc. |dB": 0.025
+  },
+  {
+    "Contributor": "lamination_thickness",
+    "TE": 0.014637965624199507,
+    "TM": 0.013172381714490509,
+    "Unc. |dB": 0.015
+  },
+  {
+    "Contributor": "foam_shell_thickness",
+    "TE": 0.1293541937752037,
+    "TM": 0.09704329552508353,
+    "Unc. |dB": 0.129
+  }
+]
