@@ -34,7 +34,7 @@ dependencies = [
 
 [project.optional-dependencies]
 gui = ["PyQt5>=5.15"]
-dev = ["pytest>=7", "build>=1"]
+dev = ["pytest>=7", "build>=1", "mpmath>=1.2"]
 
 [project.scripts]
 layered-dielectrics-summary = "layered_dielectrics.run_phantom_summary:main"

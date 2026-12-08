@@ -4,6 +4,7 @@ import inspect
 from types import SimpleNamespace
 
 import numpy as np
+import mpmath as mp
 import pytest
 from scipy.constants import epsilon_0, mu_0
 
@@ -17,15 +18,21 @@ PHANTOM_CLASSES = [cls for name, cls in inspect.getmembers(phantoms, inspect.isc
 @pytest.mark.parametrize('phantom_class', PHANTOM_CLASSES)
 def test_existing_phantoms_agree_with_matrix_determinant(phantom_class, monkeypatch):
     phantom = phantom_class()
-    kxn = [0., 0.5, 0.9, 1.1, 1.5, 2.]
+    # Use the legacy formula as a reference only for propagating components.
+    # Evanescent components can expose precisely the determinant cancellation
+    # being fixed; they are checked against high precision separately below.
+    kxn = [0., 0.5, 0.9]
     actual = calculate_reflection(phantom, kxn)
     original = helpers.get_R_T
     with monkeypatch.context() as patch:
         patch.setattr(helpers, 'get_R_T', lambda matrix, determinant=None: original(matrix))
         legacy = calculate_reflection(phantom, kxn)
-    for field in ['reflection_te', 'reflection_tm', 'transmission_te', 'transmission_tm']:
-        np.testing.assert_allclose(getattr(actual, field), getattr(legacy, field),
-                                   rtol=1e-10, atol=1e-11)
+    for pol in ['te', 'tm']:
+        np.testing.assert_array_equal(getattr(actual, f'reflection_{pol}'),
+                                      getattr(legacy, f'reflection_{pol}'))
+        np.testing.assert_allclose(getattr(actual, f'transmission_{pol}'),
+                                   getattr(legacy, f'transmission_{pol}'),
+                                   rtol=1e-10, atol=1e-12)
 
 
 @pytest.mark.parametrize('material_class,overall,final', [
@@ -85,19 +92,69 @@ def test_lossy_slab_matches_independent_closed_form(thickness):
                                    expected_r, rtol=1e-12, atol=1e-14)
 
 
+def high_precision_transmission(phantom, frequency_index=0, kxn=0.):
+    # Independently evaluate the full transfer-matrix product and its direct
+    # determinant at 100 digits. Use this environment's physical constants:
+    # supported SciPy versions use different CODATA releases, whose small
+    # changes are amplified by the thick shell's exponential attenuation.
+    with mp.workdps(100):
+        omega = mp.mpf(float(2*np.pi*phantom.freq[frequency_index]))
+        eps_air = mp.mpf(float(epsilon_0))
+        mu = mp.mpf(float(mu_0))
+
+        def sample(value):
+            values = np.asarray(value)
+            return mp.mpf(float(values if values.ndim == 0 else values[frequency_index]))
+
+        names = ['epoxy', 'foam', 'epoxy', 'shell', 'ssl']
+        eps = [eps_air] + [
+            sample(getattr(phantom, 'epsr_' + name))*eps_air
+            - mp.j*sample(getattr(phantom, 'sigma_' + name))/omega
+            for name in names]
+        kx = omega*mp.sqrt(mu*eps_air)*mp.mpf(float(kxn))
+        kz = [mp.sqrt(omega**2*mu*e-kx**2) for e in eps]
+        kz = [-k if k.imag > 0 else k for k in kz]
+        thicknesses = [0., phantom.epoxy_thickness, phantom.foam_thickness,
+                       phantom.epoxy_thickness, phantom.shell_thickness]
+        transmission = {}
+        for pol in ['te', 'tm']:
+            total = mp.eye(2)
+            for i, thickness in enumerate(thicknesses):
+                q = kz[i]/kz[i+1]
+                if pol == 'tm':
+                    q *= eps[i+1]/eps[i]
+                forward = mp.exp(-mp.j*kz[i]*sample(thickness))
+                backward = mp.exp(mp.j*kz[i]*sample(thickness))
+                interface = mp.matrix([
+                    [(1+q)*forward/2, (1-q)*backward/2],
+                    [(1-q)*forward/2, (1+q)*backward/2]])
+                total = interface*total
+            transmission[pol] = complex(mp.det(total)/total[1, 1])
+        return transmission
+
+
 def test_thick_lossy_phantom_matches_high_precision_reference():
     phantom = phantoms.PHA10_18G()
     phantom.epsr_shell = 10.
     phantom.sigma_shell = 10.
     phantom.shell_thickness = 0.1
     result = calculate_reflection(phantom)
-    # Independent 100-decimal-digit evaluation of the full transfer-matrix
-    # product and its determinant at 10 GHz, including epoxy, foam, and SSL.
-    # Constants avoid requiring arbitrary-precision arithmetic at runtime.
-    for field, expected in [
-            ('transmission_te', 5.513979221288969e-22),
-            ('transmission_tm', 1.5759229283819817e-21)]:
-        coefficients = getattr(result, field)
+    expected = high_precision_transmission(phantom)
+    for pol in ['te', 'tm']:
+        coefficients = getattr(result, f'transmission_{pol}')
         assert np.isfinite(coefficients).all()
-        np.testing.assert_allclose(abs(coefficients[0, 0]), expected,
+        np.testing.assert_allclose(coefficients[0, 0], expected[pol],
                                    rtol=1e-12, atol=0.)
+
+
+@pytest.mark.parametrize('phantom_class', PHANTOM_CLASSES)
+def test_evanescent_phantoms_match_high_precision(phantom_class):
+    phantom = phantom_class()
+    kxn = [1.1, 1.5, 2.]
+    result = calculate_reflection(phantom, kxn)
+    for frequency_index in [0, len(phantom.freq)-1]:
+        for angle_index, transverse in enumerate(kxn):
+            expected = high_precision_transmission(phantom, frequency_index, transverse)
+            for pol in ['te', 'tm']:
+                actual = getattr(result, f'transmission_{pol}')[frequency_index, angle_index]
+                np.testing.assert_allclose(actual, expected[pol], rtol=1e-12, atol=0.)
