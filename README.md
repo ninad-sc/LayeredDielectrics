@@ -68,8 +68,9 @@ directories are created only when an operation saves a result. Plot settings are
 scoped to each plotting operation and restored afterward: font size 24, figure
 size 16 × 9, constrained layout, and red/blue/cyan/orange/purple curve colours.
 
-Source-checkout launchers such as `python run_phantom_summary.py --list` remain
-available after installing the package. Existing callers should replace
+The source-checkout launcher `python run_phantom_summary.py --list` also works
+without installing the package, provided its dependencies are installed. Other
+compatibility launchers may require installation first. Existing callers should replace
 `import helpers`, `import phantoms`, or `import config` with
 `from layered_dielectrics import helpers, phantoms, config`.
 

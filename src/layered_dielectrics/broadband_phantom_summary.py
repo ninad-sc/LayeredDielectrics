@@ -234,7 +234,7 @@ def run(pha=None):
         e_apd_te = calc_error_apd(APD_te_skin_norm, APD_te_pha_norm)
         e_apd_tm = calc_error_apd(APD_tm_skin_norm, APD_tm_pha_norm)
 
-        e_max = 6.
+        e_max = 2.
         step = 0.5
         num_levels = int((2*e_max)/step) + 1
 
@@ -243,7 +243,7 @@ def run(pha=None):
                cbar_label='$e_{APD}$ |dB', cmap=cm.bwr,
                vmin=-e_max, vmax=e_max,
                num_levels=num_levels,
-               ncticks=7,
+               ncticks=9,
                filename=f'e_APD_{pha.name}'
                )
         '''
@@ -251,7 +251,7 @@ def run(pha=None):
                cbar_label='$e_{RPD}$ |dB', cmap=cm.bwr,
                vmin=-e_max, vmax=e_max,
                num_levels=num_levels,
-               ncticks=7,
+               ncticks=9,
                filename=f'e_RPD_{pha.name}'
                )
 
