@@ -38,12 +38,14 @@ def run(pha=None):
             A0 = np.ones(len(kz_air[:,0]))
             T_te, T_tm = helpers.get_overall_T(kxn, kz_air, epsc_air, material)
             T_te_20, T_tm_20 = helpers.get_T2(kxn, kz_air, epsc_air, material)
+            det_te, det_tm = helpers.get_transfer_determinants(
+                kz_air, material.kz_3, epsc_air, material.eps_c3)
 
-            r_te, t_te = helpers.get_R_T(T_te)
+            r_te, t_te = helpers.get_R_T(T_te, det_te)
             A3_te, B3_te = helpers.get_A3_B3(A0, r_te, T_te_20, kxn)
             APD_te = helpers.get_APD_vector_te(A3_te, B3_te, kx, material.kz_2, material.Z2)
 
-            r_tm, t_tm = helpers.get_R_T(T_tm)
+            r_tm, t_tm = helpers.get_R_T(T_tm, det_tm)
             A3_tm, B3_tm = helpers.get_A3_B3(A0/Z_air, np.array([r_tm[i,:]/Z_air[i] for i in range(len(r_tm[:,0]))]), T_tm_20, kxn)
             APD_tm = helpers.get_APD_vector_tm(A3_tm, B3_tm, kx, material.kz_2, material.Z2)
 
@@ -54,12 +56,14 @@ def run(pha=None):
         def get_APD_pha(material):
             A0 = np.ones(len(kz_air[:,0]))
             T_te, T_tm = helpers.get_overall_T_4layer(kxn, kz_air, epsc_air, material)
+            det_te, det_tm = helpers.get_transfer_determinants(
+                kz_air, material.kz_5, epsc_air, material.eps_c5)
 
-            r_te, t_te = helpers.get_R_T(T_te)
+            r_te, t_te = helpers.get_R_T(T_te, det_te)
             A3_te, B3_te = helpers.get_A3_B3(A0, r_te, T_te, kxn)
             APD_te = helpers.get_APD_vector_te(A3_te, B3_te, kx, material.kz_5, material.Z5)
 
-            r_tm, t_tm = helpers.get_R_T(T_tm)
+            r_tm, t_tm = helpers.get_R_T(T_tm, det_tm)
             A3_tm, B3_tm = helpers.get_A3_B3(A0/Z_air, np.array([r_tm[i,:]/Z_air[i] for i in range(len(r_tm[:,0]))]), T_tm, kxn)
             APD_tm = helpers.get_APD_vector_tm(A3_tm, B3_tm, kx, material.kz_5, material.Z5)
 

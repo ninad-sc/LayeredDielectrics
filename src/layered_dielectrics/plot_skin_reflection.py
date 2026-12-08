@@ -55,8 +55,10 @@ reflectance in incident air.
     skin.calc_kz(kxn, k_air)
     transfer_te, transfer_tm = helpers.get_overall_T(
         kxn, kz_air, np.full(frequency.shape, epsilon_0), skin)
-    reflection_te, _ = helpers.get_R_T(transfer_te)
-    reflection_tm, _ = helpers.get_R_T(transfer_tm)
+    det_te, det_tm = helpers.get_transfer_determinants(
+        kz_air, skin.kz_3, epsilon_0, skin.eps_c3)
+    reflection_te, _ = helpers.get_R_T(transfer_te, det_te)
+    reflection_tm, _ = helpers.get_R_T(transfer_tm, det_tm)
     return reflection_te, reflection_tm
 
 

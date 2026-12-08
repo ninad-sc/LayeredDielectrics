@@ -63,13 +63,16 @@ def depth_profile(material, f, z, skin=False):
     overall = helpers.get_overall_T if skin else helpers.get_overall_T_4layer
     te, tm = overall(kxn, kz_air, eps_air, material)
     count = 3 if skin else 5
+    determinants = helpers.get_transfer_determinants(
+        kz_air, getattr(material, f'kz_{count}'),
+        eps_air, getattr(material, f'eps_c{count}'))
     thicknesses = [getattr(material, f'd_{i}') for i in range(1, count)]
     starts = np.r_[0., np.cumsum(thicknesses)]
     profiles = np.empty((2, len(z)))
     for p, (total, calc, incident) in enumerate([
             (te, helpers.get_APD_vector_te, 1.),
             (tm, helpers.get_APD_vector_tm, 1. / z_air)]):
-        r, t = helpers.get_R_T(total)
+        r, t = helpers.get_R_T(total, determinants[p])
         fields = {count: np.array([t[0, 0] * incident, 0.j])}
         for i in range(count, 1, -1):
             before_kz = getattr(material, f'kz_{i-1}')

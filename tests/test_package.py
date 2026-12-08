@@ -74,6 +74,21 @@ def test_invalid_wave_numbers(kxn):
         calculate_reflection(uniform_stack(1.), kxn)
 
 
+@pytest.mark.parametrize("kxn", [-0.5, -1., [0., -0.5]])
+def test_negative_wave_numbers_are_rejected(kxn):
+    with pytest.raises(ValueError, match="kxn must be nonnegative"):
+        calculate_reflection(uniform_stack(1.), kxn)
+
+
+def test_evanescent_wave_numbers_remain_supported():
+    with np.errstate(all="raise"):
+        result = calculate_reflection(uniform_stack(1.), [1.1, 2.])
+    for reflection in [result.reflection_te, result.reflection_tm]:
+        np.testing.assert_allclose(reflection, 0., atol=1e-14)
+    for transmission in [result.transmission_te, result.transmission_tm]:
+        np.testing.assert_allclose(transmission, 1., atol=1e-14)
+
+
 def test_lossless_penetration_depth_is_infinite():
     with np.errstate(all="raise"):
         assert np.isinf(helpers.penetration_depth(10e9, 1., 0.))

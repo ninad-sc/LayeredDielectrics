@@ -174,7 +174,8 @@ result = calculate_reflection(phantoms.PHA24_30G_V2(), kxn=[0.0, 0.5, 0.9])
 ```
 
 The returned `ReflectionResult` contains `frequency` (Hz), `kxn`, and TE/TM
-reflection and transmission field coefficients. Exact grazing incidence
+reflection and transmission field coefficients. The API requires nonnegative
+`kxn`; values above one represent evanescent components. Exact grazing incidence
 (`kxn=1`) is singular in the transfer matrix formulation and is rejected by
 this convenience API. Low-level calculations and material classes remain
 available through `from layered_dielectrics import helpers, phantoms`.
@@ -196,6 +197,17 @@ undefined values at that point can emit numerical warnings. Its existing
 NaN-aware aggregation and scientific calculation are retained.
 
 The transfer matrices propagate forward/backward field coefficients through interfaces and finite layers. `get_R_T` returns field coefficients, not power ratios. The APD helpers use the same field-amplitude convention for incident and transmitted flux, so normalization cancels the common scale factor.
+
+Package calculations extract transmission using analytical transfer-matrix
+determinants: `kz_incident/kz_final` for TE, and that ratio multiplied by
+`eps_final/eps_incident` for TM (Hy amplitudes). This avoids subtracting large,
+nearly equal products in lossy stacks while retaining the transfer-matrix
+approach. Low-level callers can obtain these with
+`helpers.get_transfer_determinants(...)` and pass the appropriate result as
+`helpers.get_R_T(matrix, determinant)`. The matrix-only call remains available
+for compatibility but can lose transmission accuracy in strongly attenuating
+stacks. Analytical extraction does not prevent overflow in extreme transfer
+matrix products.
 
 ## Repository files and configuration
 

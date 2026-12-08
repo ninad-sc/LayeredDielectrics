@@ -232,10 +232,33 @@ def get_overall_T_4layer(kxn, kz_0, eps_c0, material):
     return T_te, T_tm
 
 
-def get_R_T(T):
-    """Extract reflection and transmission coefficients from transfer matrix."""
+def get_transfer_determinants(kz_incident, kz_final, eps_incident, eps_final):
+    """Return analytical TE and TM determinants for a complete stack.
+
+    Longitudinal wave numbers have shape (frequency, kxn); permittivities
+    are scalars or one-dimensional frequency arrays. For these nonmagnetic
+    media, interface determinants telescope to the endpoint ratios and
+    every finite-layer propagation determinant is one. TM amplitudes are Hy.
+    """
+    det_te = kz_incident / kz_final
+    eps_ratio = np.asarray(eps_final) / np.asarray(eps_incident)
+    det_tm = det_te * eps_ratio[..., np.newaxis]
+    return det_te, det_tm
+
+
+def get_R_T(T, determinant=None):
+    """Extract field coefficients, optionally using a known determinant.
+
+    Supply the analytical determinant from get_transfer_determinants for
+    dielectric stacks to avoid cancellation in transmission. Omitting it
+    retains the generic matrix-only calculation for existing callers; that
+    fallback can lose accuracy for strongly attenuating stacks. This does
+    not prevent overflow while constructing the transfer matrix itself.
+    """
     R = -T[1,0,:]/T[1,1,:]
-    T_coeff = ((T[0,0,:]*T[1,1,:])-(T[0,1,:]*T[1,0,:]))/T[1,1,:]
+    if determinant is None:
+        determinant = T[0,0,:]*T[1,1,:] - T[0,1,:]*T[1,0,:]
+    T_coeff = determinant/T[1,1,:]
     return R, T_coeff
 
 
