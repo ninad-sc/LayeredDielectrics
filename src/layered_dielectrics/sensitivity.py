@@ -383,12 +383,12 @@ def run(pha=None):
                     index3 = contributor.index('lamination_upper_epsr')
                     index4 = contributor.index('shell_epsr')
                     unc_combined[i,:] = np.sqrt(unc[index1,:]**2 + unc[index2,:]**2 + unc[index3,:]**2 + unc[index4,:]**2)
-                    if c == 'composite_shell_sigma':
-                        index1 = contributor.index('lamination_lower_sigma')
-                        index2 = contributor.index('foam_sigma')
-                        index3 = contributor.index('lamination_upper_sigma')
-                        index4 = contributor.index('shell_sigma')
-                        unc_combined[i,:] = np.sqrt(unc[index1,:]**2 + unc[index2,:]**2 + unc[index3,:]**2 + unc[index4,:]**2)
+                if c == 'composite_shell_sigma':
+                    index1 = contributor.index('lamination_lower_sigma')
+                    index2 = contributor.index('foam_sigma')
+                    index3 = contributor.index('lamination_upper_sigma')
+                    index4 = contributor.index('shell_sigma')
+                    unc_combined[i,:] = np.sqrt(unc[index1,:]**2 + unc[index2,:]**2 + unc[index3,:]**2 + unc[index4,:]**2)
                 if c == 'ssl_epsr_measurement':
                     index5 = contributor.index('ssl_epsr_measurement')
                     unc_combined[i,:] = np.sqrt(unc[index5,:]**2)
