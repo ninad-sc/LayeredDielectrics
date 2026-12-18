@@ -6,6 +6,13 @@ DEFAULT_METRIC = 'mean_rpd'
 UNCERTAINTY_METRICS = (DEFAULT_METRIC, 'legacy')
 
 
+def calc_error_rpd(apd1, apd2):
+    """Calculate RPD error in dB, using apd1 as the reference APD/IPD."""
+    import numpy as np
+
+    return -10*np.log10((1-apd2)/(1-apd1))
+
+
 def _uncertainty_contribution(nominal_apd, perturbed_apd, metric):
     """Reduce one polarization's normalized APD changes to a contribution."""
     import numpy as np
@@ -15,7 +22,7 @@ def _uncertainty_contribution(nominal_apd, perturbed_apd, metric):
     if metric != 'mean_rpd':
         raise ValueError(f'Unknown uncertainty metric: {metric}')
     with np.errstate(divide='ignore', invalid='ignore'):
-        error = -10*np.log10((1-perturbed_apd)/(1-nominal_apd))
+        error = calc_error_rpd(nominal_apd, perturbed_apd)
     finite = np.isfinite(error)
     if not finite.any():
         raise ValueError('No finite nominal-reference RPD errors to average')
@@ -174,10 +181,6 @@ def run(pha=None, *, metric=DEFAULT_METRIC):
 
         def calc_ml_loss(r):
             return -10*np.log10(1 - np.abs(r)**2)
-
-
-        def calc_error_rpd(apd1, apd2):
-            return -10*np.log10((1-apd2)/(1-apd1))
 
 
         def calc_error_apd(apd1, apd2):

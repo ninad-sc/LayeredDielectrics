@@ -396,7 +396,7 @@ class PHAmmW70_110G:
 class PHA_TH30G:
     name = 'PHA_TH30G'
 
-    freq = np.arange(10e9, 45.1e9, 0.25e9)
+    freq = np.arange(10e9, 67.1e9, 0.25e9)
     epsr_ssl = np.ones((len(freq)))
     sigma_ssl = np.zeros((len(freq)))
 

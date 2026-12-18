@@ -68,8 +68,9 @@ directories are created only when an operation saves a result. Plot settings are
 scoped to each plotting operation and restored afterward: font size 24, figure
 size 16 × 9, constrained layout, and red/blue/cyan/orange/purple curve colours.
 
-The source-checkout launcher `python run_phantom_summary.py --list` also works
-without installing the package, provided its dependencies are installed. Other
+The source-checkout launchers `python run_phantom_summary.py --list` and
+`python run_sensitivity.py --list` also work without installing the package,
+provided their dependencies are installed. Other
 compatibility launchers may require installation first. Existing callers should replace
 `import helpers`, `import phantoms`, or `import config` with
 `from layered_dielectrics import helpers, phantoms, config`.
@@ -124,6 +125,19 @@ spacer, skin layer, semi-infinite dermis). Power reflectance is `abs(Gamma)**2`.
 Figures are saved as `output/plots/skin_reflection_vs_frequency.svg` and `.pdf`.
 The script also runs as `python -m layered_dielectrics.plot_skin_reflection`.
 
+## Phantom and skin reflection at normal incidence
+
+Run `python plot_phantom_reflection.py` to compare all active phantom models
+with skin at `k_xn = 0`. Optional positional class names select a subset, e.g.
+`python plot_phantom_reflection.py PHA24_30G PHA24_30G_V2`.
+Each phantom gets a separate 16-by-9-inch figure showing
+`20*log10(abs(r))` in dB for the phantom and skin on the left
+and `20*log10(abs(r_pha)/abs(r_skin))` on the right. Each phantom uses its
+stored frequency grid, with skin evaluated at the same frequencies for the
+ratio. TE and TM magnitudes coincide at normal incidence.
+Figures are saved to `output/plots/<PHA_class>_skin_reflection_kxn0.svg` and `.pdf`.
+The module also runs as `python -m layered_dielectrics.plot_phantom_reflection`.
+
 ## Broadband reflection and APD summaries
 
 ```sh
@@ -143,7 +157,7 @@ layered-dielectrics-sensitivity PHA10_18G --metric legacy
 layered-dielectrics-sensitivity --all
 ```
 
-Without arguments, the runner selects `PHA10_18G`. Supported classes are `PHA10_18G`, `PHA18_24G`, `PHA24_30G`, `PHA24_30G_V2`, and `PHA30_45G`. Results include uncertainty workbooks under `output/tables/`.
+Without arguments, the runner selects `PHA10_18G`. Supported classes are `PHA10_18G`, `PHA18_24G`, `PHA24_30G`, `PHA24_30G_V2`, and `PHA30_45G`. The `--all` option runs these five phantoms, which use the `SSL*` material classes; `PHA_TH30G` and the `PHAmmW*` classes use air in the final layer and are excluded. Results include uncertainty workbooks under `output/tables/`.
 
 The default `--metric mean_rpd` calculates each perturbation's contribution as
 `mean(abs(-10*log10((1-a_perturbed)/(1-a_nominal))))`, where `a = APD/IPD`.

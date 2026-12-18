@@ -12,6 +12,7 @@ with warnings.catch_warnings():
 
 
 
+# Only phantoms backed by SSL* material classes belong in this analysis.
 PHANTOM_CLASSES = {
     "PHA10_18G": PHA10_18G,
     "PHA18_24G": PHA18_24G,
