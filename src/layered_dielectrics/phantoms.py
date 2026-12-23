@@ -292,23 +292,16 @@ class PHA30_45G:
 
 class PHAmmW45_70G:
     name = 'PHAmmW45_70G'
-    '''ssl = SSL30_45G()
-    freq = np.arange(ssl.fmin, ssl.fmax+0.1, 0.25e9)
-    epsc_fit = helpers.getColeCole_5term(ssl.epsr_inf, ssl.sigma0, 2*np.pi*freq,
-                  ssl.depsr_1, ssl.depsr_2, ssl.depsr_3, ssl.depsr_4,
-                  ssl.tau_1, ssl.tau_2, ssl.tau_3, ssl.tau_4,
-                  ssl.alpha_1, ssl.alpha_2, ssl.alpha_3, ssl.alpha_4)
-    epsr_ssl, sigma_ssl = helpers.getEpsrSigma(epsc_fit, 2*np.pi*freq)'''
 
-    freq = np.arange(45e9, 60e9, 0.25e9)
+    freq = np.arange(45e9, 70.1e9, 0.25e9)
     epsr_ssl = np.ones((len(freq)))
     sigma_ssl = np.zeros((len(freq)))
 
     delta = helpers.penetration_depth(freq, epsr_ssl, sigma_ssl)
 
-    epsr_foam = 1.
+    epsr_foam = 1.09
     tan_d_foam = 2.68e-3
-    sigma_foam = 0.#tan_d_foam * 2 * np.pi * freq * epsilon_0 * epsr_foam
+    sigma_foam = tan_d_foam * 2 * np.pi * freq * epsilon_0 * epsr_foam
 
 
     epsr_epoxy = 3.2
@@ -325,20 +318,19 @@ class PHAmmW45_70G:
 
     fmin = np.amin(freq) * 1e-9
     fmax = np.amax(freq) * 1e-9
-'''
-60 to 85 GHz
-class PHAmmW45_70G:
-    name = 'PHAmmW45_70G'
 
-    freq = np.arange(45e9, 85e9, 0.25e9)
+class PHAmmW70_85G:
+    name = 'PHAmmW70_85G'
+
+    freq = np.arange(70e9, 90.1e9, 0.25e9)
     epsr_ssl = np.ones((len(freq)))
     sigma_ssl = np.zeros((len(freq)))
 
     delta = helpers.penetration_depth(freq, epsr_ssl, sigma_ssl)
 
-    epsr_foam = 1.
+    epsr_foam = 1.09
     tan_d_foam = 2.68e-3
-    sigma_foam = 0.#tan_d_foam * 2 * np.pi * freq * epsilon_0 * epsr_foam
+    sigma_foam = tan_d_foam * 2 * np.pi * freq * epsilon_0 * epsr_foam
 
 
     epsr_epoxy = 3.2
@@ -355,17 +347,10 @@ class PHAmmW45_70G:
 
     fmin = np.amin(freq) * 1e-9
     fmax = np.amax(freq) * 1e-9
-'''
 
-class PHAmmW70_110G:
-    name = 'PHAmmW70_110G'
-    '''ssl = SSL30_45G()
-    freq = np.arange(ssl.fmin, ssl.fmax+0.1, 0.25e9)
-    epsc_fit = helpers.getColeCole_5term(ssl.epsr_inf, ssl.sigma0, 2*np.pi*freq,
-                  ssl.depsr_1, ssl.depsr_2, ssl.depsr_3, ssl.depsr_4,
-                  ssl.tau_1, ssl.tau_2, ssl.tau_3, ssl.tau_4,
-                  ssl.alpha_1, ssl.alpha_2, ssl.alpha_3, ssl.alpha_4)
-    epsr_ssl, sigma_ssl = helpers.getEpsrSigma(epsc_fit, 2*np.pi*freq)'''
+
+class PHAmmW85_110G:
+    name = 'PHAmmW85_110G'
 
     freq = np.arange(85e9, 110.1e9, 0.25e9)
     epsr_ssl = np.ones((len(freq)))
@@ -373,9 +358,9 @@ class PHAmmW70_110G:
 
     delta = helpers.penetration_depth(freq, epsr_ssl, sigma_ssl)
 
-    epsr_foam = 1.
+    epsr_foam = 1.09
     tan_d_foam = 2.68e-3
-    sigma_foam = 0.#tan_d_foam * 2 * np.pi * freq * epsilon_0 * epsr_foam
+    sigma_foam = tan_d_foam * 2 * np.pi * freq * epsilon_0 * epsr_foam
 
     epsr_epoxy = 3.2
     tan_d_epoxy = 0.01

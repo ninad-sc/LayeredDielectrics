@@ -90,8 +90,10 @@ def run_phantom_summary(pha):
     print(f"Finished {pha.name}: {config.OUTPUT_PLOTS_DIR}")
 
 
-def main():
+def main(phantom_names=None):
     args = parse_args()
+    if phantom_names is not None and not args.phantoms and not args.all:
+        args.phantoms = phantom_names
     if args.list:
         print("\n".join(PHANTOM_CLASSES))
         return
